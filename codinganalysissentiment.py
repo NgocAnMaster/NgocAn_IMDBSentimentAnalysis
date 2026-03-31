@@ -29,6 +29,7 @@
 
 import streamlit as st
 import pandas as pd
+import numpy as np
 from sklearn.model_selection import train_test_split
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
@@ -64,6 +65,20 @@ def load_and_train_model():
     print(f"Overall Accuracy: {accuracy:.2%}")
     print(classification_report(y_test, y_pred))
     print(matrix)
+
+    # Get the feature names from the TF-IDF vectorizer
+    feature_names = np.array(tfidf.get_feature_names_out())
+
+    # Get the coefficients (weights) from the model
+    # For binary classification, coef_ is a 2D array: [[weights]]
+    coef = model.coef_[0]
+
+    # Sort the coefficients and get the top 10 indices
+    top_positive_idx = np.argsort(coef)[-10:]
+    top_negative_idx = np.argsort(coef)[:10]
+
+    print("🌟 Top 10 Positive Words:", feature_names[top_positive_idx])
+    print("💀 Top 10 Negative Words:", feature_names[top_negative_idx])
 
     with st.sidebar:
         st.header("📈 Model Statistics")
